@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Butcher’s Hall Servers</title>
+<style>body{margin:0 auto;max-width:480px;padding:16px;background:#090704;color:#eadfb4;font:16px/1.5 Georgia,serif}h1{color:#c8201a}input,button,a{font:inherit;padding:10px;margin:4px 0;box-sizing:border-box}input{width:100%;background:#000;color:#eadfb4;border:1px solid #7d100c}button,a{background:#7d100c;color:#fff;border:0;text-decoration:none;display:inline-block}li{list-style:none;border-bottom:1px solid #7d100c;padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}ul{padding:0}</style></head><body>
+<h1>Butcher’s Hall Servers</h1><input id="name" maxlength="24" placeholder="Server name"><button id="make">Make server</button> <button id="reload">Refresh</button><p id="note"></p><ul id="list"></ul>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient("https://gndskdtlwtlzkakwmymc.supabase.co","sb_publishable_4ex_Y9GCwBLiCw8uXBiOSQ_pXq6wXGR",{global:{fetch:(u,o={})=>fetch(u,{...o,headers:Object.fromEntries(new Headers(o.headers))})}}),$=id=>document.getElementById(id);
+async function load(){const since=new Date(Date.now()-864e5).toISOString();
+const{data,error}=await db.from('gore_servers').select('code,name').gte('created_at',since).order('created_at',{ascending:false}).limit(50);
+if(error){$('note').textContent='Database error: '+error.message;return}
+$('list').textContent='';$('note').textContent=data.length?'':'No servers yet. Make one.';
+for(const s of data){const li=document.createElement('li'),t=document.createElement('span'),a=document.createElement('a');t.textContent=s.name+' ('+s.code+')';a.textContent='Play';a.href='butchers-hall.html?site=1&code='+s.code;li.append(t,a);$('list').append(li)}}
+$('make').onclick=async()=>{const name=$('name').value.trim();if(!name){$('note').textContent='Type a server name.';return}
+const code=Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');
+const{error}=await db.from('gore_servers').insert({code,name});
+if(error){$('note').textContent='Could not make server: '+error.message;return}$('name').value='';load()};
+$('reload').onclick=load;load();
+</script></body></html>
